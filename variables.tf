@@ -39,6 +39,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_sql_triggers : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.container_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_sql_triggers : (
         length(v.body) > 0
       )
     ])
@@ -50,7 +58,7 @@ EOT
         contains(["All", "Create", "Delete", "Replace", "Update"], v.operation)
       )
     ])
-    error_message = "must be one of: All, Create, Delete, Replace, Update"
+    error_message = "must be one of: \"All\", \"Create\", \"Delete\", \"Replace\", \"Update\""
   }
   validation {
     condition = alltrue([
@@ -58,8 +66,7 @@ EOT
         contains(["Post", "Pre"], v.type)
       )
     ])
-    error_message = "must be one of: Post, Pre"
+    error_message = "must be one of: \"Post\", \"Pre\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
